@@ -12,10 +12,17 @@ Segments the UAV did not fly are NOT treated as defect-free: they are scored on 
 (or with the mean of flown segments) and show a lower `evidence_weight`.
 """
 import os
+from pathlib import Path
+
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+if not os.environ.get("RO1_WORK_DIR"):
+    _here = Path(__file__).resolve().parent
+    if (_here / "work" / "outputs" / "final_segment_risk.gpkg").exists():
+        os.environ["RO1_WORK_DIR"] = "work"
+    elif (_here / "work_demo" / "outputs" / "final_segment_risk.gpkg").exists():
+        os.environ["RO1_WORK_DIR"] = "work_demo"
 
 import json
-from pathlib import Path
 
 import geopandas as gpd
 import matplotlib
