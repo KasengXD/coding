@@ -1,0 +1,14 @@
+{
+  "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "dim": 384,
+  "n_chunks": 178,
+  "built_at": "2026-12-17 19:42:13",
+  "metric": "inner product on L2-normalised vectors = cosine",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "content_signature": "565bc9a68500",
+  "sources": [
+    "dsp_i_report.md",
+    "variable_definitions.md",
+    "ro3_evaluation_summary.txt"
+  ]
+}
