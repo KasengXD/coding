@@ -1,0 +1,37 @@
+# Python 3.10+  (tested on 3.12)
+numpy
+pandas
+scipy
+matplotlib
+rasterio
+geopandas
+shapely>=2.0
+pyproj
+rasterstats
+affine
+folium
+requests
+# satellite data access (script 02)
+pystac-client
+planetary-computer
+odc-stac
+xarray
+dask
+# deep learning (scripts 04-05)  -> install the CUDA build of torch from https://pytorch.org if you have an NVIDIA GPU
+torch
+transformers
+
+# ---- Research Assistant (assistant/ package, dashboard tab "Research Assistant") ----------------------------------
+# (the dashboard itself needs streamlit + streamlit-folium: see requirements_ro2.txt)
+sentence-transformers      # embeddings (default model sentence-transformers/all-MiniLM-L6-v2, downloaded on first use)
+faiss-cpu                  # vector index (IndexFlatIP)
+sqlalchemy                 # structured lookup: PostGIS or the CSV fallback (in-memory SQLite)
+pytest                     # unit tests
+anthropic                  # only if ASSISTANT_LLM_PROVIDER=anthropic
+# openai                   # only if ASSISTANT_LLM_PROVIDER=openai
+# psycopg2-binary          # only if you connect to PostGIS (ASSISTANT_DB_URI)
+# geoalchemy2              # only for script 11 --postgis-uri
+
+# ---- Imagery upload tab (uploader/ package)
+pillow                     # JPEG/PNG UAV images and previews
+# (rasterio, shapely, geopandas: already above)

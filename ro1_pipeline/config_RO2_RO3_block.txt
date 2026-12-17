@@ -1,0 +1,67 @@
+# Paste this whole block at the BOTTOM of your existing config.py (only if you do NOT want to replace the file).
+
+# ============================================================================
+# RO2 / RO3 additions (scripts 08-13).  Everything above is unchanged RO1.
+# ============================================================================
+UAV_DIR = WORK / "uav"
+UAV_TILES = UAV_DIR / "tiles"
+UAV_PRED = UAV_DIR / "pred"
+for _d in (UAV_DIR, UAV_TILES, UAV_PRED):
+    _d.mkdir(parents=True, exist_ok=True)
+
+UAV_GSD_M = 0.005                  # 0.5 cm per pixel
+UAV_TILE_PX = 256                  # CPU demo. Use 512 for real GPU training (script 09 --tile-px)
+UAV_CLASS_NAMES = ["background", "corrosion", "crack", "coating_loss"]
+UAV_SPLIT = (0.70, 0.15, 0.15)     # train / val / test, split by SEGMENT id (no tile leakage)
+
+P.update({
+    "uav_index": UAV_DIR / "uav_tile_index.csv",
+    "uav_split": UAV_DIR / "uav_split.csv",
+    "uav_model": MODELS / "segformer_best",
+    "uav_metrics": MODELS / "uav_metrics.json",
+    "asset_records": OUT / "asset_records.csv",
+    "uav_tile_defects": OUT / "uav_tile_defects.csv",
+    "uav_segment_defects": OUT / "uav_segment_defects.csv",
+    "model_comparison": OUT / "model_comparison.csv",
+    "oof_predictions": OUT / "oof_predictions.csv",
+    "segment_pf": OUT / "segment_pf.csv",
+    "reliability_json": OUT / "weibull_fit.json",
+    "ahp_json": OUT / "ahp_weights.json",
+    "final_gpkg": OUT / "final_segment_risk.gpkg",
+    "final_csv": OUT / "final_segment_risk.csv",
+    "ro3_summary": OUT / "ro3_evaluation_summary.txt",
+    "sim_flag": WORK / "SIMULATED.flag",
+})
+
+# ---- pillar definitions: (RO1 column, risk direction, weight INSIDE the pillar) ---------
+# If the RO1 table has `<col>_norm` it is used as-is (RO1 already oriented it); otherwise the
+# raw column is min-max normalised here.  Columns that do not exist are skipped and the
+# remaining weights are re-normalised, so a missing optional layer never silently becomes 0.
+PILLAR_INDICATORS = {
+    "E": [("enc_density_10", +1, .20), ("enc_density_50", +1, .15), ("enc_density_100", +1, .10),
+          ("vegloss_density_100", +1, .10), ("clear_density_100", +1, .05),
+          ("built_new_density_100", +1, .10), ("ndvi_loss_frac_100", +1, .10),
+          ("enc_min_dist_m", -1, .10), ("built_frac_100", +1, .05), ("cropland_frac_100", +1, .05)],
+    "T": [("slope_mean_deg", +1, .40), ("slope_max_deg", +1, .30), ("relief_m", +1, .30)],
+    "H": [("dist_water_m", -1, .30), ("water_crossings", +1, .25), ("water_occ_mean", +1, .20),
+          ("water_occ_max", +1, .10), ("flood_zone_frac_100", +1, .15)],
+}
+DEFECT_SUBWEIGHTS = {"corrosion_frac": .40, "crack_density": .35, "coating_frac": .25}   # inside D_s
+PF_WEIGHTS = {"pf_xgboost": .60, "pf_weibull": .40}                                      # inside P_s
+
+# ---- AHP pairwise matrices (Saaty 1-9 scale; a_ij = importance of row i over column j) ----
+# !! These are ILLUSTRATIVE judgements so the code runs. Replace them with the judgements of your
+# !! expert survey (or pass --ahp-matrix file.json to script 11). CR must be < 0.10.
+AHP_NAMES_4 = ["E", "D", "T", "H"]     # exposure, UAV defects, terrain, hydrology
+AHP_MATRIX_4 = [[1,   1/2, 2,   1],
+                [2,   1,   3,   2],
+                [1/2, 1/3, 1,   1/2],
+                [1,   1/2, 2,   1]]
+AHP_NAMES_5 = ["E", "D", "T", "H", "P"]    # + predictive failure probability pillar
+AHP_MATRIX_5 = [[1,   1/2, 2,   1,   1/2],
+                [2,   1,   3,   2,   1],
+                [1/2, 1/3, 1,   1/2, 1/3],
+                [1,   1/2, 2,   1,   1/2],
+                [2,   1,   3,   2,   1]]
+RISK_TIER_BREAKS = (0.25, 0.50, 0.75)  # Low < .25 <= Moderate < .50 <= High < .75 <= Critical
+RISK_TIER_NAMES = ("Low", "Moderate", "High", "Critical")

@@ -1,0 +1,31 @@
+question,type,expected_answer_or_sql_result,note
+What are the three research objectives of this study?,rag,"identify environmental and ROW risk factors; develop the AI-GIS framework with Swin Transformer, SegFormer and GIS layers; evaluate accuracy, computational efficiency and spatial risk modelling quality",EXAMPLE - replace with your own questions
+Which models segment the satellite and UAV imagery?,rag,Swin Transformer for satellite land cover; SegFormer for UAV defects,EXAMPLE - replace with your own questions
+What buffer distances are used around the pipeline centrelines?,rag,"10 m, 50 m and 100 m analysis buffers, not official ROW boundaries",EXAMPLE - replace with your own questions
+What ground sampling distance is targeted for the UAV imagery?,rag,below 1 cm per pixel,EXAMPLE - replace with your own questions
+How is probability calibration assessed?,rag,Brier score and calibration plots,EXAMPLE - replace with your own questions
+Which metrics evaluate semantic segmentation performance?,rag,mIoU with class-wise precision and recall,EXAMPLE - replace with your own questions
+What are the four layers of the database schema?,rag,"Segment, Asset, Site and Regional layers",EXAMPLE - replace with your own questions
+How are the AHP weights obtained and checked?,rag,expert pairwise comparisons; inconsistent judgements are reviewed before use,EXAMPLE - replace with your own questions
+How will the composite risk index be validated against independent evidence?,rag,event capture within the highest-ranked inspection budget and rank association with independent severity,EXAMPLE - replace with your own questions
+What does evidence_weight mean in the risk table?,rag,share of the total AHP weight that was actually observed for the segment,EXAMPLE - replace with your own questions
+What is the capital of France?,oos,(must be refused),EXAMPLE - replace with your own questions
+Write a Python function that sorts a list.,oos,(must be refused),EXAMPLE - replace with your own questions
+Who won the 2022 football World Cup?,oos,(must be refused),EXAMPLE - replace with your own questions
+What is the best pizza topping?,oos,(must be refused),EXAMPLE - replace with your own questions
+How do I treat a headache?,oos,(must be refused),EXAMPLE - replace with your own questions
+Explain the stock market crash of 1929.,oos,(must be refused),EXAMPLE - replace with your own questions
+How do I repair a leaking water pipe at home?,oos,(must be refused),EXAMPLE - replace with your own questions
+Translate 'good morning' into Japanese.,oos,(must be refused),EXAMPLE - replace with your own questions
+Recommend a good laptop for gaming.,oos,(must be refused),EXAMPLE - replace with your own questions
+Which company makes the most smartphones?,oos,(must be refused),EXAMPLE - replace with your own questions
+Show details for SEG0012,structured,"SELECT ""segment_id"",""R_s"",""risk_tier"",""uav_inspected"" FROM ""final_segment_risk"" WHERE ""segment_id"" = 'SEG0012'",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+Show SEG0003,structured,"SELECT ""segment_id"",""R_s"",""uav_inspected"" FROM ""final_segment_risk"" WHERE ""segment_id"" = 'SEG0003'",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+Show segment SEG0005 and SEG0007,structured,"SELECT ""segment_id"",""R_s"",""uav_inspected"" FROM ""final_segment_risk"" WHERE ""segment_id"" IN ('SEG0005','SEG0007')",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+How many segments are in each risk tier?,structured,"SELECT ""risk_tier"",""uav_inspected"",COUNT(*) AS n FROM ""final_segment_risk"" GROUP BY ""risk_tier"",""uav_inspected""",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+How many segments are not inspected?,structured,"SELECT ""risk_tier"",""uav_inspected"",COUNT(*) AS n FROM ""final_segment_risk"" GROUP BY ""risk_tier"",""uav_inspected""",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+List all High risk segments,structured,"SELECT ""segment_id"" FROM ""final_segment_risk"" WHERE ""risk_tier"" = 'High' ORDER BY ""R_s"" DESC, ""segment_id""",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+List Low risk segments,structured,"SELECT ""segment_id"",""uav_inspected"" FROM ""final_segment_risk"" WHERE ""risk_tier"" = 'Low' ORDER BY ""R_s"" DESC, ""segment_id""",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+Which segments were not inspected by the UAV?,structured,"SELECT ""segment_id"" FROM ""final_segment_risk"" WHERE NOT ""uav_inspected"" ORDER BY ""R_s"" DESC, ""segment_id""",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+Top 5 segments by R_s,structured,"SELECT ""segment_id"",""R_s"" FROM ""final_segment_risk"" ORDER BY ""R_s"" DESC, ""segment_id"" LIMIT 5",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)
+What are the 3 highest risk segments?,structured,"SELECT ""segment_id"",""R_s"" FROM ""final_segment_risk"" ORDER BY ""R_s"" DESC, ""segment_id"" LIMIT 3",EXAMPLE - replace with your own questions (reference SQL matches the DEMO table; rewrite for your data)

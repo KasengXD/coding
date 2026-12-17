@@ -1,0 +1,3 @@
+# Read by `streamlit run` when started from the project folder.
+[server]
+maxUploadSize = 1024        # MB per uploaded file (default 200). Larger satellite files: use "Use files on this computer".

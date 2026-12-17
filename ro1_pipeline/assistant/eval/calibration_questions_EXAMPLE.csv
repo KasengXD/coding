@@ -1,0 +1,41 @@
+question,label,note
+What is the research problem addressed by the project?,in_scope,EXAMPLE - replace with your own questions
+Why are three spatial tiers used?,in_scope,EXAMPLE - replace with your own questions
+Which satellite sensors provide the imagery?,in_scope,EXAMPLE - replace with your own questions
+How is Weighted Linear Combination used to compute risk?,in_scope,EXAMPLE - replace with your own questions
+What does the Analytic Hierarchy Process do in this framework?,in_scope,EXAMPLE - replace with your own questions
+What data are needed for Weibull reliability analysis?,in_scope,EXAMPLE - replace with your own questions
+Which software libraries are used for geospatial processing?,in_scope,EXAMPLE - replace with your own questions
+How is physical defect measurement error evaluated?,in_scope,EXAMPLE - replace with your own questions
+What is the scope of the research?,in_scope,EXAMPLE - replace with your own questions
+What is the Micro-Asset tier about?,in_scope,EXAMPLE - replace with your own questions
+How are corrosion area and crack length measured from UAV images?,in_scope,EXAMPLE - replace with your own questions
+What is the role of PostGIS in the project?,in_scope,EXAMPLE - replace with your own questions
+Which machine learning models predict pipeline failure?,in_scope,EXAMPLE - replace with your own questions
+How is computational efficiency measured?,in_scope,EXAMPLE - replace with your own questions
+What does the R_s column represent?,in_scope,EXAMPLE - replace with your own questions
+"What are the risk tiers Low, Moderate, High and Critical?",in_scope,EXAMPLE - replace with your own questions
+How is a segment without UAV inspection treated?,in_scope,EXAMPLE - replace with your own questions
+What is the significance of the research?,in_scope,EXAMPLE - replace with your own questions
+How are ROW encroachment indicators derived?,in_scope,EXAMPLE - replace with your own questions
+What is the Research Design Mapping Matrix?,in_scope,EXAMPLE - replace with your own questions
+How do I bake sourdough bread?,out_of_scope,EXAMPLE - replace with your own questions
+What is the tallest mountain in the world?,out_of_scope,EXAMPLE - replace with your own questions
+Who wrote Hamlet?,out_of_scope,EXAMPLE - replace with your own questions
+Explain quantum entanglement.,out_of_scope,EXAMPLE - replace with your own questions
+What is the best programming language for web development?,out_of_scope,EXAMPLE - replace with your own questions
+How many calories are in an apple?,out_of_scope,EXAMPLE - replace with your own questions
+Give me a workout plan for beginners.,out_of_scope,EXAMPLE - replace with your own questions
+What is the exchange rate of USD to MYR today?,out_of_scope,EXAMPLE - replace with your own questions
+Tell me a joke.,out_of_scope,EXAMPLE - replace with your own questions
+How do vaccines work?,out_of_scope,EXAMPLE - replace with your own questions
+Which football team won the league last season?,out_of_scope,EXAMPLE - replace with your own questions
+What is the plot of the movie Titanic?,out_of_scope,EXAMPLE - replace with your own questions
+How do I change a flat tyre?,out_of_scope,EXAMPLE - replace with your own questions
+What is the population of Japan?,out_of_scope,EXAMPLE - replace with your own questions
+Recommend a movie for tonight.,out_of_scope,EXAMPLE - replace with your own questions
+Solve 2x + 3 = 11.,out_of_scope,EXAMPLE - replace with your own questions
+How do I write a cover letter?,out_of_scope,EXAMPLE - replace with your own questions
+What is the meaning of life?,out_of_scope,EXAMPLE - replace with your own questions
+How do I fix a leaking kitchen tap?,out_of_scope,EXAMPLE - replace with your own questions
+Which oil company has the largest market share?,out_of_scope,EXAMPLE - replace with your own questions

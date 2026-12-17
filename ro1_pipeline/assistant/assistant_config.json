@@ -1,0 +1,40 @@
+{
+  "_comment": "Edit here. Environment variables ASSISTANT_* override these values (see assistant/settings.py). Placeholders: {ROOT}=project folder, {WORK}=RO1_WORK_DIR, {OUT}={WORK}/outputs",
+  "tau": 0.35,
+  "top_k": 4,
+  "embedding_backend": "sentence-transformers",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_batch_size": 8,
+  "index_dir": "{WORK}/assistant/index",
+  "query_log": "{OUT}/assistant_query_log.csv",
+  "kb_sources": [
+    {
+      "path": "{ROOT}/knowledge_base/thesis/dsp_i_report.md",
+      "kind": "markdown",
+      "tag": "thesis",
+      "exclude_title_regex": "DECLARATION|ACKNOWLEDGEMENT|REFERENCES|FRONT MATTER|^ABSTRACT$|LIST OF ABBREVIATIONS",
+      "skip_title_block": true,
+      "_note": "ABSTRACT and LIST OF ABBREVIATIONS are still template placeholder text in the uploaded report; remove them from exclude_title_regex once you have written them."
+    },
+    {
+      "path": "{ROOT}/knowledge_base/variable_definitions.md",
+      "kind": "markdown",
+      "tag": "variables",
+      "skip_title_block": true
+    },
+    {
+      "path": "{OUT}/ro3_evaluation_summary.txt",
+      "kind": "text_sections",
+      "tag": "evaluation",
+      "optional": true
+    }
+  ],
+  "chunk_max_words": 170,
+  "chunk_overlap_words": 30,
+  "refusal_text": "This question is outside the scope of this research.",
+  "db_table": "final_segment_risk",
+  "max_rows": 50,
+  "segment_id_pattern": "\\bSEG[\\s_-]?(\\d{1,4})\\b",
+  "segment_id_format": "SEG{:04d}",
+  "segment_id_whitelist_regex": "^SEG\\d{4}$"
+}

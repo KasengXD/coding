@@ -1,0 +1,13 @@
+# Additions for RO2/RO3 (scripts 08-13). Install on top of requirements.txt.
+scikit-learn
+scikit-image
+xgboost
+lightgbm
+psutil
+streamlit
+streamlit-folium
+# optional
+lifelines            # Weibull via lifelines (script falls back to scipy automatically if missing)
+sqlalchemy           # only for --postgis-uri
+geoalchemy2          # only for --postgis-uri
+psycopg2-binary      # only for --postgis-uri
