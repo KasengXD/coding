@@ -1,5 +1,8 @@
 # Multi-Tier Pipeline Risk Decision-Support System
 
+- **Live URL:** https://dsp-pipelineriskanalysis.streamlit.app/
+- **Main file path:** `ro1_pipeline/13_streamlit_dashboard.py`
+
 End-to-end geospatial, computer vision, reliability modeling, and decision-support pipeline for onshore pipeline corridor risk assessment. The system combines satellite-based corridor exposure indicators (**RO1**), UAV defect quantification, failure-probability modeling, and AHP-WLC risk integration (**RO2**), evaluation and sensitivity analysis (**RO3**), and an interactive **Streamlit** dashboard featuring a domain-bounded **Research Assistant** and imagery upload tab.
 
 > **Important:** This repository supports both an **offline synthetic demo** (`work_demo/`) for testing the code and dashboard, and a **real-data workflow** (`work/`). All synthetic outputs are tagged with `SIMULATED.flag` and `[Simulated]` labels—**never use `work_demo` numbers in a thesis or engineering report.**
