@@ -18,9 +18,9 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 if not os.environ.get("RO1_WORK_DIR"):
     _here = Path(__file__).resolve().parent
     if (_here / "work" / "outputs" / "final_segment_risk.gpkg").exists():
-        os.environ["RO1_WORK_DIR"] = "work"
+        os.environ["RO1_WORK_DIR"] = str(_here / "work")
     elif (_here / "work_demo" / "outputs" / "final_segment_risk.gpkg").exists():
-        os.environ["RO1_WORK_DIR"] = "work_demo"
+        os.environ["RO1_WORK_DIR"] = str(_here / "work_demo")
 
 import json
 
