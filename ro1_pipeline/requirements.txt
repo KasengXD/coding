@@ -21,8 +21,9 @@ dask
 torch
 transformers
 
-# ---- Research Assistant (assistant/ package, dashboard tab "Research Assistant") ----------------------------------
-# (the dashboard itself needs streamlit + streamlit-folium: see requirements_ro2.txt)
+# ---- Dashboard + Research Assistant (13_streamlit_dashboard.py & assistant/ package) ------------------------------
+streamlit
+streamlit-folium
 sentence-transformers      # embeddings (default model sentence-transformers/all-MiniLM-L6-v2, downloaded on first use)
 faiss-cpu                  # vector index (IndexFlatIP)
 sqlalchemy                 # structured lookup: PostGIS or the CSV fallback (in-memory SQLite)
