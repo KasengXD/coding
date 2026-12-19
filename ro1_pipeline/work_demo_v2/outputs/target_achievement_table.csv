@@ -1,0 +1,11 @@
+Objective,Target,Achieved,Met?
+RO1,Satellite tiles >= 60 (40/10/10),"60 ({'test': 10, 'train': 40, 'val': 10})",Yes
+RO1,Test mIoU >= 0.60 with all 6 classes in test,"mIoU=0.931, all_6=True",Yes
+RO1,Seg-vs-NDVI change Jaccard >= 0.50,0.8688,Yes
+RO2,"UAV tiles >= 120, >= 20 test, 70-80% segments","138 tiles (24 test), 23/31 segs (74.2%)",Yes
+RO2,Defect-only test mIoU >= 0.70,0.8138,Yes
+RO2,Area bias reduced (|bias| < MAE),corr bias=-11.26 vs MAE=11.969; coat bias=-5.0 vs MAE=6.792,Yes
+RO3,"Assets >= 1,500 at 12-15% failure rate","1550 assets, 210 events (13.55%)",Yes
+RO3,Best model ROC AUC >= 0.75,logistic_regression: 0.8559,Yes
+RO3,Best model Brier < age-only Weibull Brier,0.083 vs Weibull 0.1092,Yes
+RO3,31 segments with >= 10 high-severity labels,"31 segments, 10 high-severity",Yes

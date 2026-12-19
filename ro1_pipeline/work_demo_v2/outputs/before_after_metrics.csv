@@ -1,0 +1,60 @@
+metric,before,after
+ro1_all_classes_in_test,False,True
+ro1_change_jaccard,0.0037,0.8688
+ro1_test_bare_cleared_IoU,0.9394,0.9071
+ro1_test_bare_cleared_recall,0.9776,0.9401
+ro1_test_built_up_IoU,0.2258,0.95
+ro1_test_built_up_recall,0.2258,0.9867
+ro1_test_cropland_IoU,0.8293,0.9342
+ro1_test_cropland_recall,0.8438,0.9543
+ro1_test_mIoU,0.6584,0.931
+ro1_test_pixel_acc,0.8898,0.9726
+ro1_test_shrub_grass_IoU,0.7254,0.9517
+ro1_test_shrub_grass_recall,0.9721,0.9755
+ro1_test_tree_cover_IoU,0.5722,0.9642
+ro1_test_tree_cover_recall,0.6432,0.9867
+ro1_test_water_IoU,,0.8786
+ro1_test_water_recall,,0.9691
+ro1_tiles_split,"{'test': 2, 'train': 8, 'val': 2}","{'test': 10, 'train': 40, 'val': 10}"
+ro1_tiles_total,12,60
+ro2_coating_loss_area_cm2_MAE,56.722,6.792
+ro2_coating_loss_area_cm2_bias,56.722,-5.0
+ro2_coating_loss_area_cm2_med_rel_err_%,N/A,0.98
+ro2_coating_loss_area_cm2_rel_err_%,13.112,1.299
+ro2_corrosion_area_cm2_MAE,64.306,11.969
+ro2_corrosion_area_cm2_bias,64.306,-11.26
+ro2_corrosion_area_cm2_med_rel_err_%,N/A,0.759
+ro2_corrosion_area_cm2_rel_err_%,3.101,0.751
+ro2_crack_length_m_MAE,0.052,0.182
+ro2_crack_length_m_bias,-0.031,-0.182
+ro2_crack_length_m_med_rel_err_%,N/A,31.926
+ro2_crack_length_m_rel_err_%,6.868,30.473
+ro2_segments_inspected,19,23
+ro2_segments_total,31,31
+ro2_test_background_IoU,0.9818,0.9921
+ro2_test_coating_loss_IoU,0.8358,0.9276
+ro2_test_corrosion_IoU,0.9313,0.9548
+ro2_test_crack_IoU,0.5822,0.559
+ro2_test_mIoU_all,0.8328,0.8584
+ro2_test_mIoU_defects,0.7831,0.8138
+ro2_uav_coverage_%,61.3,74.2
+ro2_uav_tiles_test,9,24
+ro2_uav_tiles_total,57,138
+ro3_ablation_1 satellite-only (E)_auc,0.972,0.557
+ro3_ablation_1 satellite-only (E)_cap20,1.0,0.2
+"ro3_ablation_2 satellite+UAV (E,D)_auc",1.0,0.6
+"ro3_ablation_2 satellite+UAV (E,D)_cap20",1.0,0.4
+"ro3_ablation_3 full GIS-MCDA (E,D,T,H)_auc",1.0,0.771
+"ro3_ablation_3 full GIS-MCDA (E,D,T,H)_cap20",1.0,0.5
+"ro3_ablation_4 full + P_f (E,D,T,H,P)_auc",0.944,0.805
+"ro3_ablation_4 full + P_f (E,D,T,H,P)_cap20",0.75,0.4
+ro3_assets,620,1550
+ro3_best_Brier,0.1131,0.083
+ro3_best_ROC_AUC,0.7271,0.8559
+ro3_best_model,random_forest,logistic_regression
+ro3_failure_events,74,210
+ro3_failure_rate_%,11.94,13.55
+ro3_high_severity_segments,4,10
+ro3_segments,31,31
+ro3_weibull_Brier,0.1049,0.1092
+ro3_weibull_ROC_AUC,0.6262,0.7069

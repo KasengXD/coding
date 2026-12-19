@@ -1,0 +1,100 @@
+RO3 EVALUATION SUMMARY   [SIMULATED – synthetic data]
+==============================================================================
+CMD: python 12_ro3_evaluation_and_ablation.py --bootstrap 500 --perturb 0.15 --seed 42 | seed=42
+segments: 31 | UAV-inspected: 23 (74.2%) | independent_severity counts: {np.int64(0): np.int64(11), np.int64(1): np.int64(10), np.int64(2): np.int64(10)} | missing-UAV handling: renorm
+
+A. PHYSICAL DEFECT MEASUREMENT ERROR (SegFormer vs ground-truth masks)
+   primary = 'tile / test' (unseen tiles). median_rel_error_% computed on gt > 0 tiles.
+         scope              variable   n  gt_mean    MAE   RMSE    bias  rel_error_%  median_rel_error_%
+   tile / test    corrosion_area_cm2  24 1593.688 11.969 13.311 -11.260        0.751               0.759
+   tile / test        crack_length_m  24    0.598  0.182  0.295  -0.182       30.473              31.926
+   tile / test coating_loss_area_cm2  24  522.979  6.792  9.696  -5.000        1.299               0.980
+    tile / all    corrosion_area_cm2 138 1566.293 13.726 16.095 -11.509        0.876               0.868
+    tile / all        crack_length_m 138    0.606  0.181  0.275  -0.181       29.906              29.031
+    tile / all coating_loss_area_cm2 138  524.639  6.315  7.875  -3.855        1.204               1.170
+segment / test    corrosion_area_cm2   4 9562.125 67.562 71.130 -67.562        0.707               0.761
+segment / test        crack_length_m   4    3.587  1.093  1.308  -1.093       30.473              27.472
+segment / test coating_loss_area_cm2   4 3137.875 30.000 33.762 -30.000        0.956               1.164
+
+B0. SWIN TRANSFORMER LAND-COVER METRICS (RO1, script 04)
+   init=openmmlab/upernet-swin-tiny epochs=20 tiles={'train': 40, 'val': 10, 'test': 10} | Scores measure agreement with the label raster on spatially held-out blocks.
+   [val] mIoU=0.9349 pixel acc=0.9758
+       tree_cover    IoU=0.9669  precision=0.9785  recall=0.9879  px=907817
+       shrub_grass   IoU=0.9576  precision=0.9796  recall=0.9771  px=811282
+       cropland      IoU=0.9446  precision=0.9818  recall=0.9614  px=490493
+       built_up      IoU=0.9502  precision=0.9613  recall=0.988  px=179845
+       bare_cleared  IoU=0.9046  precision=0.961  recall=0.9391  px=193469
+       water         IoU=0.8853  precision=0.9054  recall=0.9754  px=38534
+   [test] mIoU=0.9310 pixel acc=0.9726
+       tree_cover    IoU=0.9642  precision=0.9769  recall=0.9867  px=789535
+       shrub_grass   IoU=0.9517  precision=0.975  recall=0.9755  px=839799
+       cropland      IoU=0.9342  precision=0.978  recall=0.9543  px=483918
+       built_up      IoU=0.95  precision=0.9623  recall=0.9867  px=223661
+       bare_cleared  IoU=0.9071  precision=0.9627  recall=0.9401  px=238694
+       water         IoU=0.8786  precision=0.9038  recall=0.9691  px=45833
+   [change agreement] Swin vs NDVI Jaccard=0.8688 (both=11023, swin_only=1219, ndvi_only=446)
+
+B. SEGFORMER (UAV) SEGMENTATION QUALITY + EFFICIENCY
+   model=nvidia/segformer-b0-finetuned-ade-512-512 mode=gpu loss=ce_dice device=cuda params=3,715,172 epochs=40 batch=4 train_time=87.9 s
+   inference 0.0095 s/tile (105.3 tiles/s) | peak memory 360.7 MB | tiles {'train': 96, 'val': 18, 'test': 24}
+   [val] mIoU=0.8567 mIoU(defects)=0.8114 pixel acc=0.9927
+       background    IoU=0.9926  precision=0.9962  recall=0.9964
+       corrosion     IoU=0.9577  precision=0.9812  recall=0.9756
+       crack         IoU=0.5407  precision=0.6577  recall=0.7524
+       coating_loss  IoU=0.936  precision=0.969  recall=0.9649
+   [test] mIoU=0.8584 mIoU(defects)=0.8138 pixel acc=0.9921
+       background    IoU=0.9921  precision=0.9959  recall=0.9961
+       corrosion     IoU=0.9548  precision=0.9792  recall=0.9745
+       crack         IoU=0.559  precision=0.6671  recall=0.7753
+       coating_loss  IoU=0.9276  precision=0.9659  recall=0.959
+
+C. ABLATION - ranking vs INDEPENDENT field severity (capture = share of severity-2 segments inside top x %)
+   random ranking would capture ~10 / 20 / 30 %. Bootstrap 95 % intervals are in ablation_table.csv.
+   -- all segments
+      subset                   variant  n  n_high  capture@10%  capture@20%  capture@30%  spearman  auc_high
+all segments      1 satellite-only (E) 31      10          0.2          0.2          0.4     0.244     0.557
+all segments     2 satellite+UAV (E,D) 31      10          0.3          0.4          0.4     0.328     0.600
+all segments 3 full GIS-MCDA (E,D,T,H) 31      10          0.4          0.5          0.5     0.545     0.771
+all segments  4 full + P_f (E,D,T,H,P) 31      10          0.3          0.4          0.6     0.557     0.805
+   -- UAV-inspected only
+            subset                   variant  n  n_high  capture@10%  capture@20%  capture@30%  spearman  auc_high
+UAV-inspected only      1 satellite-only (E) 23       7        0.143        0.286        0.286     0.032     0.446
+UAV-inspected only     2 satellite+UAV (E,D) 23       7        0.429        0.429        0.429     0.321     0.625
+UAV-inspected only 3 full GIS-MCDA (E,D,T,H) 23       7        0.429        0.571        0.571     0.587     0.795
+UAV-inspected only  4 full + P_f (E,D,T,H,P) 23       7        0.429        0.429        0.571     0.572     0.777
+
+D. AHP SENSITIVITY (each weight x0.85 / x1.15, re-normalised)
+   baseline weights 4 pillars: E=0.227, D=0.424, T=0.122, H=0.227 | CR=0.0038
+    model pillar factor  spearman  kendall_tau  top5_stability  tier_change_%  capture@20%
+4 pillars      E  x0.85     0.992        0.957             1.0          3.226          0.5
+4 pillars      E  x1.15     0.996        0.966             1.0          3.226          0.5
+4 pillars      D  x0.85     0.992        0.953             1.0          3.226          0.5
+4 pillars      D  x1.15     0.998        0.987             1.0          6.452          0.5
+4 pillars      T  x0.85     0.998        0.978             1.0          0.000          0.5
+4 pillars      T  x1.15     0.994        0.966             1.0          0.000          0.5
+4 pillars      H  x0.85     0.996        0.970             1.0          3.226          0.5
+4 pillars      H  x1.15     0.998        0.983             1.0          3.226          0.5
+5 pillars      E  x0.85     0.998        0.978             1.0          3.226          0.4
+5 pillars      E  x1.15     0.999        0.987             0.8          9.677          0.4
+5 pillars      D  x0.85     0.998        0.983             0.8          6.452          0.4
+5 pillars      D  x1.15     1.000        0.996             1.0          3.226          0.4
+5 pillars      T  x0.85     0.999        0.991             1.0          3.226          0.4
+5 pillars      T  x1.15     0.998        0.983             0.8          3.226          0.4
+5 pillars      H  x0.85     1.000        0.996             0.8          3.226          0.4
+5 pillars      H  x1.15     0.999        0.991             1.0          6.452          0.4
+5 pillars      P  x0.85     0.998        0.987             0.8          6.452          0.4
+5 pillars      P  x1.15     0.995        0.970             1.0          3.226          0.5
+   minimum over scenarios: Spearman=0.992, Kendall=0.953, top-5 stability=0.80
+
+E. TABULAR FAILURE MODELS (pooled out-of-fold, spatial-block CV)
+ n_events               model  ROC_AUC  PR_AUC  Brier  Recall@0.5  Precision@0.5  Recall@top20%  ROC_AUC_fold_mean  ROC_AUC_fold_sd
+      210             xgboost   0.8420  0.5000 0.0922      0.2238         0.7015         0.5952             0.8142           0.0312
+      210       random_forest   0.8383  0.5111 0.0942      0.0286         1.0000         0.5952             0.8106           0.0193
+      210            lightgbm   0.8251  0.4853 0.0949      0.2095         0.6667         0.5857             0.8064           0.0457
+      210 logistic_regression   0.8559  0.5904 0.0830      0.3810         0.6612         0.6619             0.8363           0.0311
+      210    weibull_age_only   0.7069  0.2885 0.1092      0.0048         0.3333         0.4333                NaN              NaN
+
+F. HONESTY NOTES
+   * independent_severity is the validation label; it was never a feature or an AHP input.
+   * Uninspected segments are scored on the pillars that exist (see evidence_weight in script 11).
+   * ALL NUMBERS ABOVE COME FROM SYNTHETIC DATA. They test the pipeline, not real-world data.
