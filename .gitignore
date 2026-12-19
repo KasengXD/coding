@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+work/
+work_demo/
+work_demo2/
+work_demo_v2/
+backup_orig/
+pipeline_code_bundle.txt
+*.tif
+*.gpkg
+*.safetensors
+*.bin
+*.pt
+*.pth

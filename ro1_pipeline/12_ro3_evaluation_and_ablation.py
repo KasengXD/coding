@@ -1,26 +1,8 @@
-"""
-12 - RO3 evaluation: measurement accuracy, efficiency, ablation, event capture, AHP sensitivity.
+﻿"""
+12 - RO3 evaluation: measurement accuracy (+ median relative error), efficiency, ablation,
+     event capture, and AHP sensitivity.
 
-    python 12_ro3_evaluation_and_ablation.py
-    python 12_ro3_evaluation_and_ablation.py --bootstrap 1000 --perturb 0.15
-
-Evaluations
-  A. Physical defect measurement error (SegFormer vs ground-truth masks): MAE, RMSE, bias and relative error
-     of corrosion_area_cm2, crack_length_m, coating_loss_area_cm2 - on TEST tiles (primary; the model never saw
-     them) and on all tiles / segments (informative only, includes training tiles).
-  B. Efficiency: inference seconds per tile, peak memory, parameters, training time (from script 09).
-  C. Ablation, 4 variants ranked against the INDEPENDENT field-severity label:
-       1 satellite-only exposure (E_s)      2 satellite + UAV (E_s, D_s)
-       3 full GIS-MCDA (E,D,T,H)            4 full GIS-MCDA + predictive P_f (E,D,T,H,P)
-     Event capture = % of segments with independent_severity == 2 that fall inside the top 10 / 20 / 30 % of the
-     ranking (inspection budget), + Spearman rho and ROC-AUC (high vs rest) with bootstrap 95 % intervals.
-     Reported for ALL segments and for UAV-INSPECTED segments only.
-  D. AHP weight sensitivity: every weight +/- 15 % (re-normalised): Spearman, Kendall tau, top-5 stability, tier
-     changes and event capture under each perturbation.
-
-CAUTION: with tens of segments one segment moves the percentages a lot - read the bootstrap intervals.
-Outputs (work/outputs): ablation_event_capture.png, ahp_sensitivity.png, calibration_roc_pr.png, final_risk_map.png,
- ro3_evaluation_summary.txt, physical_error.csv, ablation_table.csv, ahp_sensitivity.csv
+    python 12_ro3_evaluation_and_ablation.py --bootstrap 500 --perturb 0.15 --seed 42
 """
 import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -28,6 +10,7 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import argparse
 import json
+import sys
 
 import geopandas as gpd
 import matplotlib
@@ -47,7 +30,6 @@ FRACS = (0.10, 0.20, 0.30)
 COL = {"E": "E_s", "D": "D_s", "T": "T_s", "H": "H_s", "P": "P_s"}
 
 
-# ----------------------------------------------------------------------------- metrics
 def capture(score, sev, frac):
     n = len(score)
     k = int(np.ceil(frac * n))
@@ -91,18 +73,28 @@ def evaluate(score, sev, n_boot, rng):
 
 def phys_error(df, var):
     e = df["pred_" + var] - df["gt_" + var]
-    return {"n": len(df), "gt_mean": df["gt_" + var].mean(), "MAE": e.abs().mean(),
-            "RMSE": float(np.sqrt((e ** 2).mean())), "bias": e.mean(),
-            "rel_error_%": 100 * e.abs().sum() / max(df["gt_" + var].sum(), 1e-9)}
+    gt = df["gt_" + var]
+    pos = gt > 1e-9
+    med_rel = float(100.0 * np.median(np.abs(e[pos]) / gt[pos])) if pos.any() else np.nan
+    return {
+        "n": len(df),
+        "gt_mean": float(gt.mean()),
+        "MAE": float(e.abs().mean()),
+        "RMSE": float(np.sqrt((e ** 2).mean())),
+        "bias": float(e.mean()),
+        "rel_error_%": float(100.0 * e.abs().sum() / max(gt.sum(), 1e-9)),
+        "median_rel_error_%": med_rel,
+    }
 
 
-# ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bootstrap", type=int, default=500)
     ap.add_argument("--perturb", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=C.SEED)
     args = ap.parse_args()
+    cmd = " ".join(sys.argv)
+    print(f"CMD: python {cmd} | seed={args.seed}")
     rng = np.random.default_rng(args.seed)
     tag = U.SIM_TAG if U.is_simulated() else "real data"
     need = [C.P["final_csv"], C.P["ahp_json"], C.P["asset_records"]]
@@ -122,16 +114,16 @@ def main():
     sev = risk.independent_severity.astype(int).values
     insp = risk.uav_inspected.astype(bool).values
     lines = [f"RO3 EVALUATION SUMMARY   [{tag}]", "=" * 78,
-             f"segments: {len(risk)} | UAV-inspected: {int(insp.sum())} | independent_severity counts: "
-             f"{dict(zip(*np.unique(sev, return_counts=True)))} | missing-UAV handling: {missing}", ""]
+             f"CMD: python {cmd} | seed={args.seed}",
+             f"segments: {len(risk)} | UAV-inspected: {int(insp.sum())} ({100 * insp.mean():.1f}%) | "
+             f"independent_severity counts: {dict(zip(*np.unique(sev, return_counts=True)))} | "
+             f"missing-UAV handling: {missing}", ""]
 
-    # ---- A. physical measurement error ---------------------------------------------------------------------------
     perr = []
     if C.P["uav_tile_defects"].exists():
         t = pd.read_csv(C.P["uav_tile_defects"])
         s = pd.read_csv(C.P["uav_segment_defects"])
-        # uploaded tiles have no reference mask (gt_* = NaN): they cannot be scored for measurement error
-        no_ref = set(t.loc[t["gt_corrosion_area_cm2"].isna(), "segment_id"])      # segments that contain uploaded tiles
+        no_ref = set(t.loc[t["gt_corrosion_area_cm2"].isna(), "segment_id"])
         t = t.dropna(subset=["gt_corrosion_area_cm2"])
         s = s[s.uav_inspected & ~s.segment_id.isin(no_ref)].dropna(subset=["gt_corrosion_area_cm2"])
         s = s.assign(split=s.segment_id.map(dict(zip(t.segment_id, t.split))))
@@ -147,23 +139,29 @@ def main():
         pe = pd.DataFrame(perr).round(3)
         pe.to_csv(C.OUT / "physical_error.csv", index=False)
         lines += ["A. PHYSICAL DEFECT MEASUREMENT ERROR (SegFormer vs ground-truth masks)",
-                  "   primary = 'tile / test' (unseen tiles). 'all' includes training tiles = optimistic.",
+                  "   primary = 'tile / test' (unseen tiles). median_rel_error_% computed on gt > 0 tiles.",
                   pe.to_string(index=False), ""]
-    if C.P["metrics"].exists():                                  # Swin land-cover model (RO1, script 04)
+
+    if C.P["metrics"].exists():
         sw = json.loads(C.P["metrics"].read_text())
         lines += ["B0. SWIN TRANSFORMER LAND-COVER METRICS (RO1, script 04)",
-                  f"   init={sw['init']} epochs={sw['epochs']} | {sw['note']}"]
+                  f"   init={sw['init']} epochs={sw['epochs']} tiles={sw.get('tiles')} | {sw['note']}"]
         for sp in ("val", "test"):
             if sp in sw:
                 lines.append(f"   [{sp}] mIoU={sw[sp]['mIoU']:.4f} pixel acc={sw[sp]['pixel_accuracy']:.4f}")
                 for k, v in sw[sp]["per_class"].items():
-                    lines.append(f"       {k:13s} IoU={v['IoU']}  precision={v['precision']}  recall={v['recall']}")
+                    lines.append(f"       {k:13s} IoU={v['IoU']}  precision={v['precision']}  recall={v['recall']}  px={v['support_px']}")
+        if C.P["change_agreement"].exists():
+            ca = json.loads(C.P["change_agreement"].read_text())
+            lines.append(f"   [change agreement] Swin vs NDVI Jaccard={ca['jaccard']:.4f} "
+                         f"(both={ca['px_both']}, swin_only={ca['px_swin_only']}, ndvi_only={ca['px_ndvi_only']})")
         lines.append("")
+
     if C.P["uav_metrics"].exists():
         m = json.loads(C.P["uav_metrics"].read_text())
         lines += ["B. SEGFORMER (UAV) SEGMENTATION QUALITY + EFFICIENCY",
-                  f"   model={m['model']} mode={m['mode']} device={m['device']} params={m['parameters']:,} "
-                  f"epochs={m['epochs']} batch={m['batch_size']} train_time={m['train_time_s']} s",
+                  f"   model={m['model']} mode={m['mode']} loss={m.get('loss', 'weighted_ce')} device={m['device']} "
+                  f"params={m['parameters']:,} epochs={m['epochs']} batch={m['batch_size']} train_time={m['train_time_s']} s",
                   f"   inference {m['inference_sec_per_tile']} s/tile ({1 / m['inference_sec_per_tile']:.1f} tiles/s) | "
                   f"peak memory {m['peak_memory_mb']} MB | tiles {m['tiles']}"]
         for sp in ("val", "test"):
@@ -174,7 +172,6 @@ def main():
                     lines.append(f"       {k:13s} IoU={v['IoU']}  precision={v['precision']}  recall={v['recall']}")
         lines.append("")
 
-    # ---- C. ablation -----------------------------------------------------------------------------------------------------
     a4, a5 = ahp["ahp4"]["weights"], ahp["ahp5"]["weights"]
     pill = risk[[COL[k] for k in COL if COL[k] in risk]].copy()
     w_ed = {COL["E"]: a4["E"], COL["D"]: a4["D"]}
@@ -195,13 +192,12 @@ def main():
     ab = pd.DataFrame(rows)
     ab.round(3).to_csv(C.OUT / "ablation_table.csv", index=False)
     show = ["subset", "variant", "n", "n_high"] + [f"capture@{int(f * 100)}%" for f in FRACS] + ["spearman", "auc_high"]
-    lines += ["C. ABLATION - ranking vs INDEPENDENT field severity (capture = share of severity-2 segments inside the top x %)",
+    lines += ["C. ABLATION - ranking vs INDEPENDENT field severity (capture = share of severity-2 segments inside top x %)",
               "   random ranking would capture ~10 / 20 / 30 %. Bootstrap 95 % intervals are in ablation_table.csv."]
     for subset, g in ab.groupby("subset", sort=False):
         lines += [f"   -- {subset}", g[show].round(3).to_string(index=False)]
     lines.append("")
 
-    # ---- D. AHP sensitivity ------------------------------------------------------------------------------------------------
     def sens(weights, label):
         base, _, _ = U.wlc(pill, weights, missing)
         base_tier = U.classify(base).astype(str)
@@ -227,21 +223,17 @@ def main():
               f"   minimum over scenarios: Spearman={sd.spearman.min():.3f}, Kendall={sd.kendall_tau.min():.3f}, "
               f"top-5 stability={sd.top5_stability.min():.2f}", ""]
 
-    # ---- tabular models --------------------------------------------------------------------------------------------------------
     if C.P["model_comparison"].exists():
         mc = pd.read_csv(C.P["model_comparison"])
-        lines += ["E. TABULAR FAILURE MODELS (pooled out-of-fold, spatial-block CV)", mc.round(3).to_string(index=False), ""]
+        lines += ["E. TABULAR FAILURE MODELS (pooled out-of-fold, spatial-block CV)", mc.round(4).to_string(index=False), ""]
     lines += ["F. HONESTY NOTES",
               "   * independent_severity is the validation label; it was never a feature or an AHP input.",
-              "   * Few segments => wide intervals; differences between variants smaller than the bootstrap",
-              "     intervals are NOT evidence that one variant is better.",
               "   * Uninspected segments are scored on the pillars that exist (see evidence_weight in script 11)."]
     if U.is_simulated():
-        lines += ["   * ALL NUMBERS ABOVE COME FROM SYNTHETIC DATA. They test the code, not the thesis hypothesis."]
+        lines += ["   * ALL NUMBERS ABOVE COME FROM SYNTHETIC DATA. They test the pipeline, not real-world data."]
     C.P["ro3_summary"].write_text("\n".join(lines))
 
-    # ===================================================== plots ==========================================================
-    # 1. ablation event capture
+    # Plots (unchanged structure)
     fig, axs = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
     cols = ["#9aa5b1", "#5b8def", "#1f4fb4", "#e8590c"]
     for ax, (subset, g) in zip(axs, ab.groupby("subset", sort=False)):
@@ -265,7 +257,6 @@ def main():
                  fontsize=11)
     fig.tight_layout(rect=[0, 0.07, 1, 0.94]); fig.savefig(C.OUT / "ablation_event_capture.png", dpi=200); plt.close(fig)
 
-    # 2. AHP sensitivity
     models = sd.model.unique()
     fig, axs = plt.subplots(1, len(models), figsize=(6.5 * len(models), 4.4), squeeze=False)
     for ax, mname in zip(axs[0], models):
@@ -277,10 +268,9 @@ def main():
         ax.set_xticks(x, lab, rotation=60, fontsize=8); ax.set_ylim(0, 1.05)
         ax.axhline(0.8, color="k", lw=0.7, ls="--"); ax.set_title(f"{mname}", fontsize=10); ax.grid(axis="y", alpha=.3)
         ax.legend(fontsize=7, loc="lower right")
-    fig.suptitle(U.sim_title(f"AHP weight sensitivity (each weight ±{int(args.perturb * 100)}%)"), fontsize=11)
+    fig.suptitle(U.sim_title(f"AHP weight sensitivity (each weight +/-{int(args.perturb * 100)}%)"), fontsize=11)
     fig.tight_layout(); fig.savefig(C.OUT / "ahp_sensitivity.png", dpi=200); plt.close(fig)
 
-    # 3. calibration / ROC / PR
     if C.P["oof_predictions"].exists():
         o = pd.read_csv(C.P["oof_predictions"])
         y = o.failure_event.values
@@ -303,7 +293,6 @@ def main():
         fig.suptitle(U.sim_title("Failure models - out-of-fold, spatial-block cross-validation"), fontsize=11)
         fig.tight_layout(); fig.savefig(C.OUT / "calibration_roc_pr.png", dpi=200); plt.close(fig)
 
-    # 4. final risk map
     seg = gpd.read_file(C.P["final_gpkg"], layer="segments")
     fig, ax = plt.subplots(figsize=(10, 5.2))
     norm = matplotlib.colors.Normalize(0, max(0.75, float(seg.R_s.max())))
